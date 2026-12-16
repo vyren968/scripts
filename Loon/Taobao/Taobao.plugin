@@ -28,6 +28,8 @@ tab_hide_shuangdan = switch,true,tag=隐藏顶栏「双旦礼遇」,desc=开启�
 mine_hide_coupon_card = switch,true,tag=我的淘宝隐藏「领券中心」,desc=开启后移除我的淘宝「领券中心」卡片，关闭即可恢复显示
 
 [Rule]
+AND,((PROTOCOL,QUIC),(OR,((DOMAIN-SUFFIX,taobao.com),(DOMAIN-SUFFIX,tmall.com),(DOMAIN-SUFFIX,ele.me),(DOMAIN-SUFFIX,alibabadns.com),(IP-CIDR,59.82.0.0/16,no-resolve)))),REJECT
+AND,((DEST-PORT,443),(PROTOCOL,TCP),(NOT,((PROTOCOL,HTTPS))),(OR,((DOMAIN-SUFFIX,taobao.com),(DOMAIN-SUFFIX,tmall.com),(DOMAIN-SUFFIX,ele.me),(DOMAIN-SUFFIX,alibabadns.com),(IP-CIDR,59.82.0.0/16,no-resolve)))),REJECT
 AND,((DOMAIN,guide-acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
 AND,((DOMAIN,guide-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT
 AND,((DOMAIN,trade-acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
