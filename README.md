@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | [iReloc Anti-Snapback](Loon/iReloc-Anti-Snapback.plugin) | 屏蔽 Apple Wi-Fi/蜂窝定位校验域名（`gs-loc`），稳定长距离虚拟定位防回弹，不影响 Apple 地图 | [raw](https://raw.githubusercontent.com/vyren968/scripts/main/Loon/iReloc-Anti-Snapback.plugin) |
 | [哔哩主题 (BiliTheme)](Loon/BiliTheme/) | 哔哩哔哩装扮商城 / 盲盒卡池一键注入主题皮肤、加载动画与空间头图（作者 @chaoscard，v3.1.3） | [plugin](https://raw.githubusercontent.com/vyren968/scripts/main/Loon/BiliTheme/%E5%93%94%E5%93%A9%E4%B8%BB%E9%A2%98.plugin) |
+| [淘宝去广告](Loon/Taobao/Taobao.plugin) | 淘宝去开屏/弹窗/信息流广告等（作者 杏九，本地修改版：为 acs.m.taobao.com 补 QUIC/非 HTTPS 443 拦截与 gzip 头改写，修复 Wi‑Fi 下去广告失效） | [plugin](https://raw.githubusercontent.com/vyren968/scripts/main/Loon/Taobao/Taobao.plugin) |
 
 > BiliTheme 目录下保留了本地版插件 `哔哩主题-local.plugin`（`script(...)` 引用 Loon 本地脚本文件名，配合 `BiliTheme.response.js`、`BiliTheme.api.js` 放进 iCloud 云盘 `Loon/Script` 使用）；仓库里的 `哔哩主题.plugin` 已改为指向 GitHub Raw 链接，可直接导入。
 
