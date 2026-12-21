@@ -1,5 +1,5 @@
 #!name = 淘宝去广告
-#!desc = [脚本镜像自 xingjiu29/Taobao，规则/改写为本地定制] 移除开屏广告与弹窗广告 移除「首页」金刚区图标栏、信息流广告与营销卡片、支持自定义顶栏频道 移除底栏视频角标 移除「消息页」AI购物助手、移除购物车底部瀑布流 精简「我的」页面 移除「搜索页」搜索发现、热搜榜与搜索框滚动热词 移除商详页底部促销词条、SKU顶部保障等浮条、顶部搜索框滚动词及底部看了又看瀑布流 移除下单确认页顶部轮播与顺手买 精简闪购页 移除菜鸟驿站底部瀑布流、服务调研悬浮球与身份码页面横幅广告及底部引流条 移除订单列表(全部/待付款/待发货/待收货)、待付款详情页、支付成功页、收藏底部你可能还喜欢商品瀑布流
+#!desc = [脚本镜像自 xingjiu29/Taobao，含 AMDC 精准清洗与本地规则定制] 移除开屏广告与弹窗广告 移除「首页」金刚区图标栏、信息流广告与营销卡片、支持自定义顶栏频道 移除底栏视频角标 移除「消息页」AI购物助手、移除购物车底部瀑布流 精简「我的」页面 移除「搜索页」搜索发现、热搜榜与搜索框滚动热词 移除商详页底部促销词条、SKU顶部保障等浮条、顶部搜索框滚动词及底部看了又看瀑布流 移除下单确认页顶部轮播与顺手买 精简闪购页 移除菜鸟驿站底部瀑布流、服务调研悬浮球与身份码页面横幅广告及底部引流条 移除订单列表(全部/待付款/待发货/待收货)、待付款详情页、支付成功页、收藏底部你可能还喜欢商品瀑布流
 #!author = 杏九
 #!tag = 去广告
 #!icon = https://raw.githubusercontent.com/xingjiu29/Taobao/refs/heads/main/IMG_1502.png
@@ -28,25 +28,33 @@ tab_hide_shuangdan = switch,true,tag=隐藏顶栏「双旦礼遇」,desc=开启�
 mine_hide_coupon_card = switch,true,tag=我的淘宝隐藏「领券中心」,desc=开启后移除我的淘宝「领券中心」卡片，关闭即可恢复显示
 
 [Rule]
+# 仅放行淘宝 AMDC 明文调度接口交由 TaobaoAMDC.js 精准清洗（排在 HTTPDNS 拦截器前时生效）
+URL-REGEX,^http://(?:amdc\.(?:m|wapa)\.taobao\.com|\d{1,3}(?:\.\d{1,3}){3}(?::80)?)/amdc/mobileDispatch\?.*appkey=21380790,DIRECT
+
 # 放行淘宝客服聊天与消息推送长连接（必须排在 REJECT 之前）
 DOMAIN-KEYWORD,msgacs,DIRECT
 DOMAIN,accs.m.taobao.com,DIRECT
 DOMAIN,im.m.taobao.com,DIRECT
 
-# 放行商品图片 CDN（含 HEIC），保证出图速度
-DOMAIN,heic.alicdn.com,DIRECT
-DOMAIN,img.alicdn.com,DIRECT
-DOMAIN,gw.alicdn.com,DIRECT
-DOMAIN,g.alicdn.com,DIRECT
-DOMAIN,picasso.alicdn.com,DIRECT
+# 放行商品图片与静态资源 CDN（先拦截阿里 HTTPDNS 与广告监控子域，防止排序在前时误放）
+DOMAIN,httpdns.alicdn.com,REJECT
+DOMAIN,retcode.alicdn.com,REJECT
+DOMAIN,baichuan-sdk.alicdn.com,REJECT
+DOMAIN,nbsdk-baichuan.alicdn.com,REJECT
+DOMAIN-SUFFIX,alicdn.com,DIRECT
 DOMAIN-SUFFIX,tbcdn.cn,DIRECT
 DOMAIN-SUFFIX,taobaocdn.com,DIRECT
+DOMAIN,sns.m.taobao.com,DIRECT
 
-
-# 仅拦截首页/业务网关的 QUIC 与 TCP 443 私有协议
+# 仅拦截首页/业务网关的 QUIC 与 TCP 443 私有协议（保留作兜底）
 AND,((PROTOCOL,QUIC),(OR,((DOMAIN,guide-acs.m.taobao.com),(DOMAIN,acs.m.taobao.com),(DOMAIN,trade-acs.m.taobao.com),(DOMAIN,waimai-guide.ele.me),(DOMAIN-SUFFIX,alibabadns.com),(IP-CIDR,59.82.0.0/16,no-resolve),(IP-CIDR,203.119.0.0/16,no-resolve),(IP-CIDR,106.11.0.0/16,no-resolve),(IP-CIDR,140.205.0.0/16,no-resolve)))),REJECT
 AND,((DEST-PORT,443),(PROTOCOL,TCP),(NOT,((PROTOCOL,HTTPS))),(OR,((DOMAIN,guide-acs.m.taobao.com),(DOMAIN,acs.m.taobao.com),(DOMAIN,trade-acs.m.taobao.com),(DOMAIN,waimai-guide.ele.me),(DOMAIN-SUFFIX,alibabadns.com),(IP-CIDR,59.82.0.0/16,no-resolve),(IP-CIDR,203.119.0.0/16,no-resolve),(IP-CIDR,106.11.0.0/16,no-resolve),(IP-CIDR,140.205.0.0/16,no-resolve)))),REJECT
 AND,((DOMAIN,poplayer.template.alibaba.com),(PROTOCOL,QUIC)),REJECT
+
+# 业务网关标准 HTTPS 直连（位于 QUIC / 非 HTTPS 443 拦截之后，避免穿透到 GEOIP,cn）
+DOMAIN,guide-acs.m.taobao.com,DIRECT
+DOMAIN,acs.m.taobao.com,DIRECT
+DOMAIN,trade-acs.m.taobao.com,DIRECT
 DOMAIN,atoken.m.taobao.com,DIRECT
 DOMAIN,ossgw.alicdn.com,DIRECT
 DOMAIN,hudong.alicdn.com,DIRECT
@@ -58,7 +66,8 @@ DOMAIN,adashxgc.ut.taobao.com,REJECT
 DOMAIN,mtl.alibaba-inc.com,REJECT
 
 [Rewrite]
-^https?:\/\/(?:amdc\.(?:m|wapa)\.taobao\.com|\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?)\/amdc\/mobileDispatch\?.*appkey=21380790 reject
+^https?:\/\/(?:amdc\.(?:m|wapa)\.taobao\.com|\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?)\/amdc\/mobileDispatch\?.*appkey=21380790 header-replace Accept-Encoding gzip
+^https?:\/\/(?:amdc\.(?:m|wapa)\.taobao\.com|\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?)\/amdc\/mobileDispatch\?.*appkey=21380790 header-del Sec-Available-Dictionary Available-Dictionary
 ^https?:\/\/(?:(?:guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?|waimai-guide\.ele\.me)\/gw\/ header-replace Accept-Encoding gzip
 ^https?:\/\/(?:(?:guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?|waimai-guide\.ele\.me)\/gw\/ header-del available-dictionary Available-Dictionary x-zstd X-Zstd
 ^https?:\/\/acs\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.(?:taobao\.(?!idle)|(?:tmall|alibaba|relationrecommend|trade|cainiao|cnmd|cnt|com\.cainiao|alsc|guge)\.) header-replace Accept-Encoding gzip
@@ -80,6 +89,7 @@ DOMAIN,mtl.alibaba-inc.com,REJECT
 ^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.com\.cainiao\.pickup\.user\.queryusergrowthadvertise\/ reject-dict
 
 [Script]
+http-response ^https?:\/\/(?:amdc\.(?:m|wapa)\.taobao\.com|\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?)\/amdc\/mobileDispatch\?.*appkey=21380790 script-path=https://raw.githubusercontent.com/vyren968/scripts/main/Loon/Taobao/TaobaoAMDC.js, requires-body=true, binary-body-mode=false, timeout=5, tag=淘宝AMDC精准清洗
 http-request ^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.relationrecommend\.newfacerecommend\.recommend\/ script-path=https://raw.githubusercontent.com/vyren968/scripts/main/Loon/Taobao/Taobao.js, requires-body=true, timeout=5, tag=淘宝非首页推荐流0ms拦截
 http-response ^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.(?:taobao\.wireless\.home\.(?:newface\.(?:awesome|stream)\.(?:get|newget)|awesome\.(?:get|recommend|homepage\.recommend|update)|refresh)|relationrecommend\.newfacerecommend\.recommend)\/ script-path=https://raw.githubusercontent.com/vyren968/scripts/main/Loon/Taobao/Taobao.js, requires-body=true, timeout=30, argument=[{hide_home_icon_bar},{tab_hide_shangou},{tab_hide_guobu},{tab_hide_double12},{tab_hide_fliggy},{tab_hide_chuanda},{tab_hide_jujia},{tab_hide_meishi},{tab_hide_shuma},{tab_hide_xinpin},{tab_hide_yundong},{tab_hide_meizhuang},{tab_hide_huwai},{tab_hide_muying},{tab_hide_qiche},{tab_hide_yuanchandi},{tab_hide_shepin},{tab_hide_chaowan},{mine_hide_coupon_card},{tab_hide_shuangdan}], tag=淘宝首页精简
 http-response ^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.(?:reborn\.mclaren(?:\.(?:async|stream|pageback\.stream))?|mclaren\.menue\.(?:get|general\.view)|volvo\.mytaobao)\/ script-path=https://raw.githubusercontent.com/vyren968/scripts/main/Loon/Taobao/Taobao.js, requires-body=true, timeout=10, argument=[{hide_home_icon_bar},{tab_hide_shangou},{tab_hide_guobu},{tab_hide_double12},{tab_hide_fliggy},{tab_hide_chuanda},{tab_hide_jujia},{tab_hide_meishi},{tab_hide_shuma},{tab_hide_xinpin},{tab_hide_yundong},{tab_hide_meizhuang},{tab_hide_huwai},{tab_hide_muying},{tab_hide_qiche},{tab_hide_yuanchandi},{tab_hide_shepin},{tab_hide_chaowan},{mine_hide_coupon_card},{tab_hide_shuangdan}], tag=我的淘宝精简
